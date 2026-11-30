@@ -24,23 +24,18 @@ nav {
     text-align: center;
 }
 
-/* menu links are styled text "buttons": pink words on a cream box,
-   matching the look of the old Excel menu images */
-nav a {
-    display: inline-block;
+/* every image inside the menu is forced to the same height.
+   If your images still look different sizes, their WIDTHS are
+   different: go back to Excel and make every cell the same size. */
+nav img {
+    height: 50px;
     margin: 4px;
-    padding: 10px 22px;
-    background-color: #FEFDD6;
-    color: #CA365D;
-    font-size: 22px;
-    font-weight: bold;
-    text-decoration: none;
+    vertical-align: middle;
 }
 
-nav a:hover,
-nav a:focus {
-    text-decoration: underline;
-    text-underline-offset: 5px;
+/* no underline or border around the image links */
+nav a {
+    text-decoration: none;
 }
 
 h1 {
