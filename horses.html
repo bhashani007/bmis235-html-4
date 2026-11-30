@@ -30,10 +30,560 @@
 </nav>
 
 <h1>Marketing Research</h1>
-<p>Neigh! My second favorite animal are horses! Here are three fun facts about horses. </p>
-<p>1) All mustang herds in America actually originated from domesticated horses in the 16th century! Mustangs are not native to North America, but were instead brought from Europe by Spanish explorers.<p> 
-<p>2) Horses have the biggest eyes of any land mammal. <p>
-<p>3) Horses' hooves are made of keratin, just like human hair and nails! If a horse is domesticated, their owner usually has to clip them down. </p>
+<!-- ===== STUDY TOOLS ======================================================
+     Flashcards and a multiple-choice quiz for Marketing Research.
+     The card and question text lives in the <script> at the bottom.
+     ===================================================================== -->
+<div class="study">
+
+  <!-- Flashcards -->
+  <section class="study-section" aria-labelledby="fc-heading">
+    <h2 id="fc-heading" class="study-heading">Flashcards</h2>
+    <div class="study-hint">Click the card to flip it.</div>
+
+    <button type="button" class="fc-card" id="fc-card" aria-describedby="fc-counter">
+      <span class="fc-inner">
+        <span class="fc-face fc-front">
+          <span class="fc-side">Question</span>
+          <span class="fc-text" id="fc-front"></span>
+          <span class="fc-tap">Click to see the answer</span>
+        </span>
+        <span class="fc-face fc-back" id="fc-back-face">
+          <span class="fc-side">Answer</span>
+          <span class="fc-text" id="fc-back"></span>
+          <span class="fc-tap">Click to see the question</span>
+        </span>
+      </span>
+    </button>
+
+    <div class="fc-controls">
+      <button type="button" class="study-btn" id="fc-prev">&larr; Previous</button>
+      <span class="fc-counter" id="fc-counter" aria-live="polite"></span>
+      <button type="button" class="study-btn" id="fc-next">Next &rarr;</button>
+    </div>
+  </section>
+
+  <!-- Quiz -->
+  <section class="study-section" aria-labelledby="quiz-heading">
+    <h2 id="quiz-heading" class="study-heading">Quiz</h2>
+
+    <div id="quiz-play">
+      <div class="quiz-count" id="quiz-count"></div>
+      <div class="quiz-question" id="quiz-question"></div>
+      <div class="quiz-options" id="quiz-options"></div>
+      <div class="quiz-feedback" id="quiz-feedback" aria-live="polite"></div>
+      <div class="quiz-next-row">
+        <button type="button" class="study-btn" id="quiz-next" hidden>Next question &rarr;</button>
+      </div>
+    </div>
+
+    <div id="quiz-result" class="quiz-result" hidden>
+      <div class="quiz-score" id="quiz-score" aria-live="polite"></div>
+      <div class="quiz-score-note" id="quiz-score-note"></div>
+      <button type="button" class="study-btn" id="quiz-retry">Try again</button>
+    </div>
+  </section>
+
+</div>
+
+<style>
+.study {
+  --blue: #89CFF0;
+  --offwhite: #FAF9F6;
+  --navy: #1F3A5F;
+  max-width: 640px;
+  margin: 10px auto 0 auto;
+  color: var(--navy);
+}
+
+.study * { box-sizing: border-box; }
+
+.study-section {
+  margin: 30px 0 40px 0;
+}
+
+.study-heading {
+  font-family: "Times New Roman", Times, serif;
+  font-size: 32px;
+  text-align: center;
+  margin: 0 0 6px 0;
+}
+
+.study-hint {
+  text-align: center;
+  font-size: 16px;
+  margin-bottom: 16px;
+}
+
+/* ----- flashcard ----- */
+.fc-card {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: none;
+  background: transparent;
+  perspective: 1200px;
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+}
+
+/* front and back sit in the same grid cell, so the card is
+   always as tall as the longer side */
+.fc-inner {
+  display: grid;
+  transition: transform 0.6s;
+  transform-style: preserve-3d;
+}
+
+.fc-card.flipped .fc-inner {
+  transform: rotateY(180deg);
+}
+
+.fc-face {
+  grid-area: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 260px;
+  padding: 24px 26px;
+  border: 3px solid var(--blue);
+  border-radius: 16px;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  box-shadow: 0 4px 10px rgba(31, 58, 95, 0.10);
+}
+
+.fc-front {
+  background: var(--offwhite);
+}
+
+.fc-back {
+  background: var(--blue);
+  transform: rotateY(180deg);
+}
+
+.fc-side {
+  font-size: 13px;
+  font-weight: bold;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  text-align: center;
+  margin-bottom: 12px;
+}
+
+.fc-text {
+  display: block;
+  font-size: 19px;
+  line-height: 1.5;
+}
+
+.fc-front .fc-text {
+  font-family: "Times New Roman", Times, serif;
+  font-size: 28px;
+  font-weight: bold;
+  text-align: center;
+}
+
+.fc-text ul {
+  margin: 0;
+  padding-left: 22px;
+}
+
+.fc-text li {
+  margin: 4px 0;
+}
+
+.fc-note {
+  display: block;
+  margin-top: 10px;
+  font-weight: bold;
+}
+
+.fc-tap {
+  font-size: 13px;
+  text-align: center;
+  margin-top: 14px;
+  font-style: italic;
+}
+
+.fc-card:focus-visible .fc-face,
+.study-btn:focus-visible,
+.quiz-option:focus-visible {
+  outline: 3px solid var(--navy);
+  outline-offset: 3px;
+}
+
+.fc-controls {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.fc-counter {
+  font-weight: bold;
+  font-size: 17px;
+  white-space: nowrap;
+}
+
+/* ----- buttons ----- */
+.study-btn {
+  font-family: "Times New Roman", Times, serif;
+  font-size: 18px;
+  font-weight: bold;
+  color: var(--navy);
+  background: var(--offwhite);
+  border: 2px solid var(--blue);
+  border-radius: 25px;
+  padding: 9px 18px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.study-btn:hover:not(:disabled) {
+  background: var(--blue);
+}
+
+.study-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+/* ----- quiz ----- */
+.quiz-count {
+  text-align: center;
+  font-weight: bold;
+  font-size: 15px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  margin: 10px 0;
+}
+
+.quiz-question {
+  font-size: 20px;
+  line-height: 1.5;
+  margin-bottom: 16px;
+}
+
+.quiz-options {
+  display: grid;
+  gap: 10px;
+}
+
+.quiz-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  text-align: left;
+  font-family: inherit;
+  font-size: 18px;
+  color: var(--navy);
+  background: var(--offwhite);
+  border: 2px solid var(--blue);
+  border-radius: 12px;
+  padding: 12px 16px;
+  cursor: pointer;
+}
+
+.quiz-option:hover:not(:disabled) {
+  background: #E4F4FC;
+}
+
+.quiz-option:disabled {
+  cursor: default;
+}
+
+.quiz-letter {
+  font-weight: bold;
+  min-width: 1.4em;
+}
+
+.quiz-mark {
+  margin-left: auto;
+  font-weight: bold;
+  white-space: nowrap;
+}
+
+/* right answer: solid baby blue */
+.quiz-option.correct {
+  background: var(--blue);
+  border-color: var(--navy);
+}
+
+/* wrong pick: dashed navy border */
+.quiz-option.wrong {
+  border: 2px dashed var(--navy);
+}
+
+.quiz-option.faded {
+  opacity: 0.55;
+}
+
+.quiz-feedback {
+  min-height: 1.6em;
+  margin-top: 14px;
+  font-size: 19px;
+  font-weight: bold;
+}
+
+.quiz-next-row {
+  text-align: right;
+  margin-top: 8px;
+}
+
+.quiz-result {
+  text-align: center;
+  background: var(--offwhite);
+  border: 3px solid var(--blue);
+  border-radius: 16px;
+  padding: 28px 20px;
+}
+
+.quiz-score {
+  font-family: "Times New Roman", Times, serif;
+  font-size: 34px;
+  font-weight: bold;
+  margin-bottom: 8px;
+}
+
+.quiz-score-note {
+  font-size: 18px;
+  margin-bottom: 18px;
+}
+
+@media (max-width: 480px) {
+  .fc-face { padding: 18px 16px; min-height: 220px; }
+  .fc-front .fc-text { font-size: 23px; }
+  .fc-text { font-size: 17px; }
+  .study-btn { font-size: 16px; padding: 8px 12px; }
+  .fc-counter { font-size: 15px; }
+  .quiz-question { font-size: 18px; }
+  .quiz-option { font-size: 16px; }
+}
+</style>
+
+<script>
+(function () {
+  // ----- flashcard content (from Marketing Research .pdf) -----
+  // Each card has a front, and a back made of "text" and/or "items" (a list),
+  // plus an optional "note" shown under the list.
+  var cards = [
+    { front: "What is the difference between nominal and ordinal scales?",
+      text: "Nominal scales do not have rank ordering, while ordinal scales do." },
+    { front: "What is the significance of a true zero in ratio scales?",
+      text: "It indicates absence and allows for meaningful multiplication and division." },
+    { front: "What is the mode?",
+      text: "The most frequently occurring observation." },
+    { front: "What does a Likert scale measure?",
+      text: "Psychographic characteristics, such as agreement or political orientation." },
+    { front: "What are screeners in survey design?",
+      text: "Simple demographic questions used to filter out unrelated respondents." },
+    { front: "What is a non-substantive option in surveys?",
+      text: "Options such as \"Don't know\" or \"Can't say\" that minimize random responses." },
+    { front: "What is the benefit of an odd-numbered scale?",
+      text: "It allows for a neutral or \"neither\" option." },
+    { front: "What is respondent-oriented survey design?",
+      text: "A design approach that reduces survey resistance and improves question structure." },
+    { front: "What is analysis-cognizant survey design?",
+      text: "A design approach that optimizes scales for analysis and comparison." },
+    { front: "What is the purpose of pretesting a survey?",
+      text: "To identify issues before the survey is distributed widely." }
+  ];
+
+  // ----- quiz content (from Marketing Research .pdf); "answer" is the index of the right option -----
+  var questions = [
+    { q: "A researcher asks respondents to provide their age in years. What type of measurement scale is being used?",
+      options: ["Nominal scale", "Ordinal scale", "Interval scale", "Ratio scale"], answer: 3 },
+    { q: "What is the main difference between an interval scale and a ratio scale?",
+      options: ["A ratio scale has a true zero.", "An interval scale has no rank ordering.", "A ratio scale has no unit of measurement.", "An interval scale has a true zero."], answer: 0 },
+    { q: "A researcher randomly selects 20 students from a population of 100 students using simple random sampling. What is the probability of each student being selected?",
+      options: ["5%", "10%", "20%", "50%"], answer: 2 },
+    { q: "A researcher divides students into groups based on their class year and randomly selects students from each group. What sampling technique is being used?",
+      options: ["Cluster sampling", "Stratified random sampling", "Systematic sampling", "Simple random sampling"], answer: 1 },
+    { q: "A researcher randomly determines a starting point and selects every fifth person from a list. What sampling technique is being used?",
+      options: ["Simple random sampling", "Cluster sampling", "Stratified random sampling", "Systematic sampling"], answer: 3 }
+  ];
+
+  var letters = ["A", "B", "C", "D"];
+
+  // ===== flashcards =====
+  var card = document.getElementById("fc-card");
+  var frontEl = document.getElementById("fc-front");
+  var backEl = document.getElementById("fc-back");
+  var backFace = document.getElementById("fc-back-face");
+  var prevBtn = document.getElementById("fc-prev");
+  var nextBtn = document.getElementById("fc-next");
+  var counter = document.getElementById("fc-counter");
+  var current = 0;
+
+  // "Term: description" -> bold term
+  function addLine(parent, line) {
+    var i = line.indexOf(": ");
+    if (i > 0) {
+      var b = document.createElement("strong");
+      b.textContent = line.slice(0, i + 1);
+      parent.appendChild(b);
+      parent.appendChild(document.createTextNode(line.slice(i + 1)));
+    } else {
+      parent.appendChild(document.createTextNode(line));
+    }
+  }
+
+  function showCard() {
+    var c = cards[current];
+    frontEl.textContent = c.front;
+    backEl.innerHTML = "";
+    if (c.text) {
+      backEl.appendChild(document.createTextNode(c.text));
+    }
+    if (c.items) {
+      var ul = document.createElement("ul");
+      c.items.forEach(function (line) {
+        var li = document.createElement("li");
+        addLine(li, line);
+        ul.appendChild(li);
+      });
+      backEl.appendChild(ul);
+    }
+    if (c.note) {
+      var note = document.createElement("span");
+      note.className = "fc-note";
+      note.textContent = c.note;
+      backEl.appendChild(note);
+    }
+    setFlipped(false);
+    counter.textContent = "Card " + (current + 1) + " of " + cards.length;
+    prevBtn.disabled = current === 0;
+    nextBtn.disabled = current === cards.length - 1;
+  }
+
+  function setFlipped(on) {
+    card.classList.toggle("flipped", on);
+    card.setAttribute("aria-pressed", on ? "true" : "false");
+    card.setAttribute("aria-label", on ? "Answer side. Click to show the question." : "Question side. Click to show the answer.");
+    backFace.setAttribute("aria-hidden", on ? "false" : "true");
+  }
+
+  card.addEventListener("click", function () {
+    setFlipped(!card.classList.contains("flipped"));
+  });
+  prevBtn.addEventListener("click", function () {
+    if (current > 0) { current--; showCard(); }
+  });
+  nextBtn.addEventListener("click", function () {
+    if (current < cards.length - 1) { current++; showCard(); }
+  });
+
+  showCard();
+
+  // ===== quiz =====
+  var play = document.getElementById("quiz-play");
+  var result = document.getElementById("quiz-result");
+  var countEl = document.getElementById("quiz-count");
+  var questionEl = document.getElementById("quiz-question");
+  var optionsEl = document.getElementById("quiz-options");
+  var feedbackEl = document.getElementById("quiz-feedback");
+  var quizNext = document.getElementById("quiz-next");
+  var scoreEl = document.getElementById("quiz-score");
+  var scoreNote = document.getElementById("quiz-score-note");
+  var retryBtn = document.getElementById("quiz-retry");
+  var qIndex = 0;
+  var score = 0;
+
+  function showQuestion() {
+    var item = questions[qIndex];
+    countEl.textContent = "Question " + (qIndex + 1) + " of " + questions.length;
+    questionEl.textContent = item.q;
+    feedbackEl.textContent = "";
+    quizNext.hidden = true;
+    optionsEl.innerHTML = "";
+    item.options.forEach(function (text, i) {
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "quiz-option";
+      var letter = document.createElement("span");
+      letter.className = "quiz-letter";
+      letter.textContent = letters[i] + ".";
+      var label = document.createElement("span");
+      label.textContent = text;
+      btn.appendChild(letter);
+      btn.appendChild(label);
+      btn.addEventListener("click", function () { choose(i); });
+      optionsEl.appendChild(btn);
+    });
+  }
+
+  function mark(btn, text) {
+    var m = document.createElement("span");
+    m.className = "quiz-mark";
+    m.textContent = text;
+    btn.appendChild(m);
+  }
+
+  function choose(picked) {
+    var item = questions[qIndex];
+    var buttons = optionsEl.querySelectorAll(".quiz-option");
+    buttons.forEach(function (btn, i) {
+      btn.disabled = true;
+      if (i === item.answer) {
+        btn.classList.add("correct");
+        mark(btn, "✓ Correct answer");
+      } else if (i === picked) {
+        btn.classList.add("wrong");
+        mark(btn, "✗ Your answer");
+      } else {
+        btn.classList.add("faded");
+      }
+    });
+    if (picked === item.answer) {
+      score++;
+      feedbackEl.textContent = "✓ Correct!";
+    } else {
+      feedbackEl.textContent = "✗ Not quite. The correct answer is " +
+        letters[item.answer] + " — " + item.options[item.answer] + ".";
+    }
+    quizNext.textContent = qIndex === questions.length - 1 ? "See my score →" : "Next question →";
+    quizNext.hidden = false;
+    quizNext.focus();
+  }
+
+  quizNext.addEventListener("click", function () {
+    if (qIndex < questions.length - 1) {
+      qIndex++;
+      showQuestion();
+      optionsEl.querySelector(".quiz-option").focus();
+    } else {
+      showResult();
+    }
+  });
+
+  function showResult() {
+    play.hidden = true;
+    result.hidden = false;
+    scoreEl.textContent = "You scored " + score + " out of " + questions.length;
+    var pct = score / questions.length;
+    scoreNote.textContent = pct === 1 ? "Perfect score!"
+      : pct >= 0.6 ? "Nice work! Review the flashcards and try for 5 out of 5."
+      : "Keep studying the flashcards, then give it another try.";
+    retryBtn.focus();
+  }
+
+  retryBtn.addEventListener("click", function () {
+    qIndex = 0;
+    score = 0;
+    result.hidden = true;
+    play.hidden = false;
+    showQuestion();
+    optionsEl.querySelector(".quiz-option").focus();
+  });
+
+  showQuestion();
+})();
+</script>
 
 <!-- Footer: fill in your name -->
 <footer>Built by BLINA HASHANI &middot; BMIS 235</footer>
