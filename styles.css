@@ -11,27 +11,27 @@
 
 body { 
     font-family: Georgia, "Georgia", serif; 
-    background-color: #FEFDD6;
-    color: #CA365D;
+    background-color: #FAF9F6;
+    color: #1F3A5F;
     margin: 0;
     padding: 0 20px 40px 20px;
 } 
 
 /* the menu at the top of every page */
 nav {
-    background-color: #CA365D;
+    background-color: #89CFF0;
     padding: 14px;
     text-align: center;
 }
 
-/* menu links are styled text "buttons": pink words on a cream box,
-   matching the look of the old Excel menu images */
+/* menu links are styled text "buttons": navy words on an off-white
+   box, sitting on the baby blue menu bar */
 nav a {
     display: inline-block;
     margin: 4px;
     padding: 10px 22px;
-    background-color: #FEFDD6;
-    color: #CA365D;
+    background-color: #FAF9F6;
+    color: #1F3A5F;
     font-size: 22px;
     font-weight: bold;
     text-decoration: none;
@@ -44,11 +44,11 @@ nav a:focus {
 }
 
 h1 {
-    color: #CA365D; 
+    color: #1F3A5F; 
     text-align: center;
     font-size: 45px;
     text-decoration: underline;
-    text-decoration-color: #CA365D;
+    text-decoration-color: #89CFF0;
     text-underline-offset: 9px;
 }
 
