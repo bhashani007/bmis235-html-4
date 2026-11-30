@@ -27,6 +27,7 @@ nav {
 /* menu links are styled text "buttons": navy words on an off-white
    box, sitting on the baby blue menu bar */
 nav a {
+    font-family: "Times New Roman", Times, serif;
     display: inline-block;
     margin: 4px;
     padding: 10px 22px;
@@ -44,6 +45,7 @@ nav a:focus {
 }
 
 h1 {
+    font-family: "Times New Roman", Times, serif;
     color: #1F3A5F; 
     text-align: center;
     font-size: 45px;
