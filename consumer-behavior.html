@@ -8,9 +8,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="author" content="YOUR NAME">
-<title>Marketing Research</title>
-
-<!-- this one line connects the page to the stylesheet -->
+<title>Consumer Behavior</title>
+  <!-- this one line connects the page to the stylesheet -->
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -24,14 +23,14 @@
      ===================================================================== -->
 <nav>
     <a href="index.html">Home</a>
-    <a href="cats.html">Accounting</a>
-    <a href="horses.html">Marketing Research</a>
-    <a href="wolves.html">Consumer Behavior</a>
+    <a href="accounting.html">Accounting</a>
+    <a href="marketing-research.html">Marketing Research</a>
+    <a href="consumer-behavior.html">Consumer Behavior</a>
 </nav>
 
-<h1>Marketing Research</h1>
+<h1>Consumer Behavior</h1>
 <!-- ===== STUDY TOOLS ======================================================
-     Flashcards and a multiple-choice quiz for Marketing Research.
+     Flashcards and a multiple-choice quiz for Consumer Behavior.
      The card and question text lives in the <script> at the bottom.
      ===================================================================== -->
 <div class="study">
@@ -499,44 +498,48 @@
 
 <script>
 (function () {
-  // ----- flashcard content (from Marketing Research .pdf) -----
+  // ----- flashcard content (from Consumer Behavior .pdf) -----
   // Each card has a front, and a back made of "text" and/or "items" (a list),
   // plus an optional "note" shown under the list.
   var cards = [
-    { front: "What is the difference between nominal and ordinal scales?",
-      text: "Nominal scales do not have rank ordering, while ordinal scales do." },
-    { front: "What is the significance of a true zero in ratio scales?",
-      text: "It indicates absence and allows for meaningful multiplication and division." },
-    { front: "What is the mode?",
-      text: "The most frequently occurring observation." },
-    { front: "What does a Likert scale measure?",
-      text: "Psychographic characteristics, such as agreement or political orientation." },
-    { front: "What are screeners in survey design?",
-      text: "Simple demographic questions used to filter out unrelated respondents." },
-    { front: "What is a non-substantive option in surveys?",
-      text: "Options such as \"Don't know\" or \"Can't say\" that minimize random responses." },
-    { front: "What is the benefit of an odd-numbered scale?",
-      text: "It allows for a neutral or \"neither\" option." },
-    { front: "What is respondent-oriented survey design?",
-      text: "A design approach that reduces survey resistance and improves question structure." },
-    { front: "What is analysis-cognizant survey design?",
-      text: "A design approach that optimizes scales for analysis and comparison." },
-    { front: "What is the purpose of pretesting a survey?",
-      text: "To identify issues before the survey is distributed widely." }
+    { front: "What are the five stages of perception?",
+      text: "Exposure, attention, comprehension, acceptance, and retention." },
+    { front: "What are the three types of exposure?",
+      items: ["Intentional: Purposefully seeking information.",
+              "Accidental: Unexpectedly encountering information.",
+              "Selective: Screening out most stimuli."] },
+    { front: "What are the personal determinants of attention?",
+      text: "Motivation, ability, and opportunity." },
+    { front: "What are the stimulus determinants of attention?",
+      text: "Size, color, contrast, directionality, movement, intensity, novelty, vividness, and learned response." },
+    { front: "What is the difference between utilitarian and hedonic motivation?",
+      text: "Utilitarian motivation is the drive to accomplish something, while hedonic motivation is the drive to experience something." },
+    { front: "What are the five levels of Maslow's hierarchy of needs?",
+      text: "Physiological, safety, social, esteem, and self-actualization." },
+    { front: "What is the difference between functional and psychosocial benefits?",
+      text: "Functional benefits are tangible outcomes of using a product, while psychosocial benefits are internal, personal outcomes." },
+    { front: "What is a means-end chain?",
+      text: "A connection between product attributes, functional benefits, psychosocial benefits, and consumer values." },
+    { front: "What are the five stages of consumer decision-making?",
+      text: "Problem recognition, information search, evaluation of alternatives, choice, and post-choice evaluation." },
+    { front: "What is the expectancy-disconfirmation model?",
+      text: "Consumers determine satisfaction by comparing product performance to their expectations.",
+      items: ["Positive disconfirmation: Performance exceeds expectations.",
+              "Negative disconfirmation: Performance fails to meet expectations."] }
   ];
 
-  // ----- quiz content (from Marketing Research .pdf); "answer" is the index of the right option -----
+  // ----- quiz content (from Consumer Behavior .pdf); "answer" is the index of the right option -----
   var questions = [
-    { q: "A researcher asks respondents to provide their age in years. What type of measurement scale is being used?",
-      options: ["Nominal scale", "Ordinal scale", "Interval scale", "Ratio scale"], answer: 3 },
-    { q: "What is the main difference between an interval scale and a ratio scale?",
-      options: ["A ratio scale has a true zero.", "An interval scale has no rank ordering.", "A ratio scale has no unit of measurement.", "An interval scale has a true zero."], answer: 0 },
-    { q: "A researcher randomly selects 20 students from a population of 100 students using simple random sampling. What is the probability of each student being selected?",
-      options: ["5%", "10%", "20%", "50%"], answer: 2 },
-    { q: "A researcher divides students into groups based on their class year and randomly selects students from each group. What sampling technique is being used?",
-      options: ["Cluster sampling", "Stratified random sampling", "Systematic sampling", "Simple random sampling"], answer: 1 },
-    { q: "A researcher randomly determines a starting point and selects every fifth person from a list. What sampling technique is being used?",
-      options: ["Simple random sampling", "Cluster sampling", "Stratified random sampling", "Systematic sampling"], answer: 3 }
+    { q: "A consumer is walking through a shopping mall when they unexpectedly encounter an advertisement for a new clothing brand. What type of exposure is this?",
+      options: ["Intentional exposure", "Accidental exposure", "Selective exposure", "Selective attention"], answer: 1 },
+    { q: "A consumer purchases an expensive designer handbag primarily because it provides a sense of status and recognition. According to Maslow's hierarchy of needs, which need is being satisfied?",
+      options: ["Physiological needs", "Safety needs", "Self-actualization needs", "Esteem needs"], answer: 3 },
+    { q: "A consumer purchases a stain-removing detergent because it helps them feel more confident about their appearance. Feeling more confident is an example of which of the following?",
+      options: ["A psychosocial benefit", "A functional benefit", "A product attribute", "A stimulus determinant"], answer: 0 },
+    { q: "A consumer spends several weeks researching different vehicles, comparing prices, reading reviews, and visiting dealerships before making a purchase. What level of decision-making involvement does this represent?",
+      options: ["Habitual decision-making", "Limited decision-making", "Extended decision-making", "Routine choice"], answer: 2 },
+    { q: "A consumer purchases a laptop expecting it to have eight hours of battery life. After using it, they discover that it lasts twelve hours. According to the expectancy-disconfirmation model, what has occurred?",
+      options: ["Negative disconfirmation", "Positive disconfirmation", "Cognitive dissonance", "Confirmation bias"], answer: 1 }
   ];
 
   var letters = ["A", "B", "C", "D"];
@@ -567,7 +570,7 @@
   // Every localStorage call is wrapped in try/catch: if storage is blocked
   // (private browsing, disabled cookies, ...) the counts still work for this
   // visit, they just aren't remembered.
-  var STORAGE_KEY = "bmis235-marketing-research-still-learning";
+  var STORAGE_KEY = "bmis235-consumer-behavior-still-learning";
   var storageOK = true;
 
   function storageFailed() {
