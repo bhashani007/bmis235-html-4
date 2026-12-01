@@ -2,7 +2,7 @@
 **Name:** Blina Hashani
 **GU username:** bhashani@zagmail.gonzaga.edu 
 My live site: https://bmis235-html4.bhashani.workers.dev/
-Instructions: https://gu-27.github.io/html-module/html-3.html
+Instructions: https://gu-27.github.io/html-module/html-4.html
 
 ## What's in this folder
 
