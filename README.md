@@ -1,12 +1,14 @@
-# BMIS 235 · HTML-3 · Links + CSS: Your Own Site
+# HTML-4: Blina's Study Site
 **Name:** Blina Hashani
 **GU username:** bhashani@zagmail.gonzaga.edu 
-My live page: https://YOUR-GITHUB-USERNAME.github.io/bmis235-html-3/
+My live site: https://bmis235-html4.bhashani.workers.dev/
 Instructions: https://gu-27.github.io/html-module/html-3.html
 
 ## What's in this folder
 
-- `index.html` — your home page (keep this name)
-- `page1.html`, `page2.html`, `page3.html` — rename these to your own page names
-- `styles.css` — your brand: one file that styles every page linked to it
-- `img/` — your menu images (replace these with the ones you make in Excel)
+- `index.html` — home page: the problem, my tools, and whether it worked
+- `cats.html` — Accounting: flashcards (with practice missed cards) and a quiz
+- `horses.html` — Marketing Research: flashcards (with practice missed cards) and a quiz
+- `wolves.html` — Consumer Behavior: flashcards (with practice missed cards) and a quiz
+- `styles.css` — my brand: the colors, fonts and menu style shared by every page
+- `img/` — the old menu images (no longer used by the pages)
