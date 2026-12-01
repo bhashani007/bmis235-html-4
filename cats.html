@@ -41,6 +41,9 @@
     <h2 id="fc-heading" class="study-heading">Flashcards</h2>
     <div class="study-hint">Click the card to flip it.</div>
 
+    <div class="fc-mode" id="fc-mode" hidden>Practicing missed cards</div>
+
+    <div id="fc-deck">
     <button type="button" class="fc-card" id="fc-card" aria-describedby="fc-counter">
       <span class="fc-inner">
         <span class="fc-face fc-front">
@@ -56,10 +59,34 @@
       </span>
     </button>
 
+    <!-- shown after the card is flipped -->
+    <div class="fc-mark" id="fc-mark" hidden>
+      <button type="button" class="study-btn fc-got" id="fc-got">&#10003; Got it</button>
+      <button type="button" class="study-btn fc-learning" id="fc-learning">Still learning</button>
+    </div>
+
     <div class="fc-controls">
       <button type="button" class="study-btn" id="fc-prev">&larr; Previous</button>
       <span class="fc-counter" id="fc-counter" aria-live="polite"></span>
       <button type="button" class="study-btn" id="fc-next">Next &rarr;</button>
+    </div>
+    <div class="fc-missed-count" id="fc-missed-count"></div>
+    </div>
+
+    <!-- shown in practice mode when there are no missed cards -->
+    <div class="fc-empty" id="fc-empty" hidden>
+      <div class="fc-empty-title">No missed cards &mdash; nice work!</div>
+      <div>Mark a card &ldquo;Still learning&rdquo; to practice it here.</div>
+    </div>
+
+    <div class="fc-practice-row">
+      <button type="button" class="study-btn" id="fc-practice">Practice missed cards</button>
+      <button type="button" class="study-btn" id="fc-all" hidden>&larr; Back to all cards</button>
+      <button type="button" class="fc-reset" id="fc-reset">Reset progress</button>
+    </div>
+    <div class="fc-status" id="fc-status" aria-live="polite"></div>
+    <div class="fc-storage-note" id="fc-storage-note" hidden>
+      Your progress can&rsquo;t be saved in this browser, so it will reset when you leave the page.
     </div>
   </section>
 
@@ -355,6 +382,110 @@
   margin-bottom: 18px;
 }
 
+/* ----- practice missed cards ----- */
+.fc-mode {
+  text-align: center;
+  font-weight: bold;
+  font-size: 14px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  margin: -6px 0 12px 0;
+}
+
+.fc-mark {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.fc-mark[hidden],
+.fc-mode[hidden],
+.fc-empty[hidden],
+.fc-storage-note[hidden],
+#fc-deck[hidden] {
+  display: none;
+}
+
+.fc-got {
+  background: var(--blue);
+}
+
+.fc-got:hover:not(:disabled) {
+  background: #6FC3EA;
+}
+
+.fc-learning {
+  border-style: dashed;
+  border-color: var(--navy);
+}
+
+.fc-missed-count {
+  text-align: center;
+  font-size: 14px;
+  font-style: italic;
+  min-height: 1.4em;
+  margin-top: 8px;
+}
+
+.fc-empty {
+  text-align: center;
+  background: var(--offwhite);
+  border: 3px solid var(--blue);
+  border-radius: 16px;
+  padding: 40px 20px;
+  font-size: 17px;
+}
+
+.fc-empty-title {
+  font-family: "Times New Roman", Times, serif;
+  font-size: 28px;
+  font-weight: bold;
+  margin-bottom: 8px;
+}
+
+.fc-practice-row {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 18px;
+}
+
+.fc-reset {
+  font-family: inherit;
+  font-size: 14px;
+  color: var(--navy);
+  background: none;
+  border: none;
+  text-decoration: underline;
+  text-decoration-color: var(--blue);
+  text-underline-offset: 3px;
+  cursor: pointer;
+  padding: 6px;
+}
+
+.fc-reset:focus-visible {
+  outline: 3px solid var(--navy);
+  outline-offset: 3px;
+}
+
+.fc-status {
+  text-align: center;
+  font-size: 15px;
+  font-weight: bold;
+  min-height: 1.4em;
+  margin-top: 10px;
+}
+
+.fc-storage-note {
+  text-align: center;
+  font-size: 13px;
+  font-style: italic;
+  margin-top: 6px;
+}
+
 @media (max-width: 480px) {
   .fc-face { padding: 18px 16px; min-height: 220px; }
   .fc-front .fc-text { font-size: 23px; }
@@ -431,7 +562,95 @@
   var prevBtn = document.getElementById("fc-prev");
   var nextBtn = document.getElementById("fc-next");
   var counter = document.getElementById("fc-counter");
-  var current = 0;
+  var deckEl = document.getElementById("fc-deck");
+  var markRow = document.getElementById("fc-mark");
+  var gotBtn = document.getElementById("fc-got");
+  var learningBtn = document.getElementById("fc-learning");
+  var missedCountEl = document.getElementById("fc-missed-count");
+  var modeEl = document.getElementById("fc-mode");
+  var emptyEl = document.getElementById("fc-empty");
+  var practiceBtn = document.getElementById("fc-practice");
+  var allBtn = document.getElementById("fc-all");
+  var resetBtn = document.getElementById("fc-reset");
+  var statusEl = document.getElementById("fc-status");
+  var storageNote = document.getElementById("fc-storage-note");
+
+  // ----- saved "Still learning" counts -----
+  // Stored as { "card front text": number of times marked Still learning }.
+  // Every localStorage call is wrapped in try/catch: if storage is blocked
+  // (private browsing, disabled cookies, ...) the counts still work for this
+  // visit, they just aren't remembered.
+  var STORAGE_KEY = "bmis235-accounting-still-learning";
+  var storageOK = true;
+
+  function storageFailed() {
+    storageOK = false;
+    storageNote.hidden = false;
+  }
+
+  function loadMissed() {
+    var raw = null;
+    try {
+      raw = window.localStorage.getItem(STORAGE_KEY);
+    } catch (e) {
+      storageFailed();
+      return {};
+    }
+    var saved;
+    try {
+      saved = raw ? JSON.parse(raw) : {};
+    } catch (e) {
+      saved = {};          // bad data: start fresh
+    }
+    // keep only counts for cards that still exist
+    var clean = {};
+    if (saved && typeof saved === "object") {
+      cards.forEach(function (c) {
+        var n = saved[c.front];
+        if (typeof n === "number" && n > 0) clean[c.front] = Math.floor(n);
+      });
+    }
+    return clean;
+  }
+
+  function saveMissed() {
+    if (!storageOK) return;
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(missed));
+    } catch (e) {
+      storageFailed();
+    }
+  }
+
+  function clearSaved() {
+    if (!storageOK) return;
+    try {
+      window.localStorage.removeItem(STORAGE_KEY);
+    } catch (e) {
+      storageFailed();
+    }
+  }
+
+  var missed = loadMissed();
+
+  // ----- which cards are showing -----
+  var mode = "all";          // "all" or "practice"
+  var deck = [];             // card numbers (indexes into cards) in the order shown
+  var pos = 0;               // position in deck
+  var revealed = false;      // has the current card been flipped yet?
+
+  function allCards() {
+    return cards.map(function (c, i) { return i; });
+  }
+
+  // missed cards, most-missed first (ties keep the original card order)
+  function missedCards() {
+    return allCards()
+      .filter(function (i) { return missed[cards[i].front] > 0; })
+      .sort(function (a, b) {
+        return (missed[cards[b].front] - missed[cards[a].front]) || (a - b);
+      });
+  }
 
   // "Term: description" -> bold term
   function addLine(parent, line) {
@@ -446,8 +665,26 @@
     }
   }
 
+  function updatePracticeButton() {
+    var n = missedCards().length;
+    practiceBtn.textContent = "Practice missed cards" + (n ? " (" + n + ")" : "");
+  }
+
+  function updateMissedCount() {
+    var n = deck.length ? (missed[cards[deck[pos]].front] || 0) : 0;
+    missedCountEl.textContent = n
+      ? "Marked “Still learning” " + n + (n === 1 ? " time" : " times")
+      : "";
+  }
+
   function showCard() {
-    var c = cards[current];
+    if (!deck.length) {
+      showEmpty();
+      return;
+    }
+    deckEl.hidden = false;
+    emptyEl.hidden = true;
+    var c = cards[deck[pos]];
     frontEl.textContent = c.front;
     backEl.innerHTML = "";
     if (c.text) {
@@ -468,10 +705,21 @@
       note.textContent = c.note;
       backEl.appendChild(note);
     }
+    revealed = false;
+    markRow.hidden = true;
     setFlipped(false);
-    counter.textContent = "Card " + (current + 1) + " of " + cards.length;
-    prevBtn.disabled = current === 0;
-    nextBtn.disabled = current === cards.length - 1;
+    counter.textContent = (mode === "practice" ? "Missed card " : "Card ") +
+      (pos + 1) + " of " + deck.length;
+    prevBtn.disabled = pos === 0;
+    nextBtn.disabled = pos === deck.length - 1;
+    updateMissedCount();
+    updatePracticeButton();
+  }
+
+  function showEmpty() {
+    deckEl.hidden = true;
+    emptyEl.hidden = false;
+    updatePracticeButton();
   }
 
   function setFlipped(on) {
@@ -481,17 +729,94 @@
     backFace.setAttribute("aria-hidden", on ? "false" : "true");
   }
 
+  function setMode(newMode) {
+    mode = newMode;
+    modeEl.hidden = mode !== "practice";
+    practiceBtn.hidden = mode === "practice";
+    allBtn.hidden = mode !== "practice";
+    deck = mode === "practice" ? missedCards() : allCards();
+    pos = 0;
+    showCard();
+  }
+
+  // ----- Got it / Still learning -----
+  function markCard(gotIt) {
+    var front = cards[deck[pos]].front;
+
+    if (!gotIt) {
+      missed[front] = (missed[front] || 0) + 1;
+      saveMissed();
+      statusEl.textContent = "Marked “Still learning.”";
+    } else if (mode === "practice") {
+      // learned it: take it off the missed list and out of this practice round
+      delete missed[front];
+      saveMissed();
+      deck.splice(pos, 1);
+      if (!deck.length) {
+        statusEl.textContent = "That was your last missed card.";
+        showEmpty();
+        allBtn.focus();
+        return;
+      }
+      if (pos >= deck.length) pos = 0;
+      statusEl.textContent = "Removed from your missed cards. " + deck.length + " left.";
+      showCard();
+      card.focus();
+      return;
+    } else {
+      statusEl.textContent = "Nice!";
+    }
+
+    // move on to the next card
+    if (pos < deck.length - 1) {
+      pos++;
+    } else if (mode === "practice") {
+      pos = 0;             // practice loops back to the first missed card
+    } else {
+      statusEl.textContent += " That was the last card — try “Practice missed cards.”";
+      updateMissedCount();
+      updatePracticeButton();
+      return;
+    }
+    showCard();
+    card.focus();
+  }
+
   card.addEventListener("click", function () {
     setFlipped(!card.classList.contains("flipped"));
+    if (!revealed) {
+      revealed = true;
+      markRow.hidden = false;
+    }
   });
   prevBtn.addEventListener("click", function () {
-    if (current > 0) { current--; showCard(); }
+    if (pos > 0) { pos--; showCard(); }
   });
   nextBtn.addEventListener("click", function () {
-    if (current < cards.length - 1) { current++; showCard(); }
+    if (pos < deck.length - 1) { pos++; showCard(); }
+  });
+  gotBtn.addEventListener("click", function () { markCard(true); });
+  learningBtn.addEventListener("click", function () { markCard(false); });
+
+  practiceBtn.addEventListener("click", function () {
+    statusEl.textContent = "";
+    setMode("practice");
+    (deck.length ? card : allBtn).focus();
+  });
+  allBtn.addEventListener("click", function () {
+    statusEl.textContent = "";
+    setMode("all");
+    practiceBtn.focus();
+  });
+  resetBtn.addEventListener("click", function () {
+    if (!window.confirm("Clear all of your saved “Still learning” results?")) return;
+    missed = {};
+    clearSaved();
+    statusEl.textContent = "Progress reset.";
+    setMode(mode);
   });
 
-  showCard();
+  setMode("all");
 
   // ===== quiz =====
   var play = document.getElementById("quiz-play");
